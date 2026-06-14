@@ -9,7 +9,7 @@
   <link href="http://example.com/atom.xml" rel="self"/>
   <rights>All rights reserved 2026, rkrua</rights>
   <title>rk3588'</title>
-  <updated>2026-01-27T07:50:34.509Z</updated>
+  <updated>2026-06-14T02:14:32.106Z</updated>
   <entry>
     <author>
       <name>rkrua</name>
@@ -17,14 +17,15 @@
     <content>
       <![CDATA[<blockquote><p>小R有一个长度为 n的非负整数序列 a1,a2,…,an。定义一个区间 <a href="1%E2%89%A4l%E2%89%A4r%E2%89%A4n">l,r</a>的权值为 al,al+1,…,ar的二进制按位异或和，即 al⊕al+1⊕⋯⊕ar，其中⊕表示二进制按位异或。小X给了小R一个非负整数k。小X希望小R选择序列中尽可能多的不相交的区间，使得每个区间的权值均为k。两个区间 [l1,r1],[l2,r2]相交当且仅当两个区间同时包含至少一个相同的下标，即存在 1≤i≤n使得 l1≤i≤r1且 l2≤i≤r2。你需要帮助小R求出他能选出的区间数量的最大值。</p></blockquote><p><strong>需要用到的思想或方法：</strong></p><ol><li>异或运算性质</li><li>前缀异或</li><li>哈希表查询</li><li>贪心</li></ol><h3 id="异或运算"><a href="#异或运算" class="headerlink" title="异或运算"></a>异或运算</h3><p>运算符^，运算过程即转化二进制，按位比较，异1同0。</p><h3 id="前缀异或"><a href="#前缀异或" class="headerlink" title="前缀异或"></a>前缀异或</h3><p>为了方便，下面统一用1-based，不管是位置还是下标。</p><p>某位置i的前缀异或一般讲就是从开始到当前位置的连续异或<br>$$<br>P[i] &#x3D; a[1]⊕…⊕a[i]<br>$$<br>这道题里要算区间异或，它和前缀异或的关系是<br>$$<br>xor(l,r)&#x3D;P[r]⊕P[l−1]<br>$$<br>两边乘上P[r]<br>$$<br>P[r]⊕xor(l,r)&#x3D;P[l−1]<br>$$<br>我们只要查询P[l-1]出现位置就能找到合法区间</p><h3 id="哈希表"><a href="#哈希表" class="headerlink" title="哈希表"></a>哈希表</h3><p>那么怎么查找呢，数组因为太大out了，所以要用到字典（红黑树），或者哈希表</p><p>使用时要包含头文件</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">#include &lt;map&gt; //字典，特点是按键排序</span><br><span class="line">#include &lt;unodered_map&gt; //哈希表，无序</span><br></pre></td></tr></table></figure><p>作用简单来说就是提供自定义的映射关系（从key到value），可实现关系的高效储存和查询</p><p>用法（以哈希表为例）：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">unordered_map &lt;int, int&gt; dict; //定义</span><br><span class="line">unordered_map &lt;int, int&gt; dict&#123;&#123;1,1&#125;&#123;2,2&#125;&#125;;//带初始化</span><br><span class="line">auto it = dict.find(need);//查找</span><br><span class="line">int elem = dict.at(3);//另一种查找</span><br><span class="line">if(it != dict.end())...//找到该元素</span><br><span class="line">cout&lt;&lt;dict[1]; //调用与数组类似</span><br></pre></td></tr></table></figure><h3 id="贪心"><a href="#贪心" class="headerlink" title="贪心"></a>贪心</h3><p>贪心是很简单的思想，体现在这道题里就是：</p><ol><li>按右端点从小到大处理</li><li>对于每个右端点，选择左端点最靠右的合法区间（即最短区间）</li><li>保证新区间与已选区间不重叠</li></ol><p>最后构建代码</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line">#include &lt;iostream&gt;</span><br><span class="line">#include &lt;stdio.h&gt;</span><br><span class="line">#include &lt;vector&gt;</span><br><span class="line">#include &lt;unordered_map&gt;</span><br><span class="line">using namespace std;</span><br><span class="line">int main() &#123;</span><br><span class="line">int n, k;</span><br><span class="line">cin &gt;&gt; n &gt;&gt; k;</span><br><span class="line">vector &lt;int&gt; a(n);</span><br><span class="line">for (int i = 1; i &lt;= n; i++) &#123;</span><br><span class="line">cin &gt;&gt; a[i];</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">int count = 0, x = 0, need,position=0;</span><br><span class="line">unordered_map &lt;int, int&gt; last_pos;</span><br><span class="line">last_pos[0] = 0;</span><br><span class="line">for (int i = 0; i &lt; n; i++) &#123;</span><br><span class="line">x ^= a[i];</span><br><span class="line">need = k ^ x;</span><br><span class="line">auto it = last_pos.find(need);</span><br><span class="line">if (it != last_pos.end() &amp;&amp; it-&gt;second &gt;=  position) &#123;</span><br><span class="line">count++;</span><br><span class="line">position = i;</span><br><span class="line">&#125;</span><br><span class="line">last_pos[x] = i;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line">cout &lt;&lt; count &lt;&lt; endl;</span><br><span class="line">return 0;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>]]>
     </content>
-    <id>http://example.com/2026/06/10/%E5%BC%82%E6%88%96%E8%BF%90%E7%AE%97/</id>
-    <link href="http://example.com/2026/06/10/%E5%BC%82%E6%88%96%E8%BF%90%E7%AE%97/"/>
-    <published>2026-06-10T10:59:49.041Z</published>
+    <id>http://example.com/2026/06/11/%E5%BC%82%E6%88%96%E8%BF%90%E7%AE%97/</id>
+    <link href="http://example.com/2026/06/11/%E5%BC%82%E6%88%96%E8%BF%90%E7%AE%97/"/>
+    <published>2026-06-11T15:17:00.000Z</published>
     <summary>
       <![CDATA[<blockquote>
 <p>小R有一个长度为 n的非负整数序列 a1,a2,…,an。定义一个区间 <a href="1%E2%89%A4l%E2%89%A4r%E2%89%A4n">l,r</a>的权值为 al,al+1,…,ar的二进制按位异或和，即 al⊕al+1⊕⋯⊕]]>
     </summary>
-    <updated>2026-01-27T07:50:34.509Z</updated>
+    <title>前缀异或</title>
+    <updated>2026-06-14T02:14:32.106Z</updated>
   </entry>
   <entry>
     <author>
@@ -40,6 +41,6 @@
       <![CDATA[<h2 id="VIM文本编辑器"><a href="#VIM文本编辑器" class="headerlink" title="VIM文本编辑器"></a>VIM文本编辑器</h2><h4 id="启动："><a href="#启动：" class="headerlink" ti]]>
     </summary>
     <title>VIM文本编辑器</title>
-    <updated>2026-06-10T11:06:20.633Z</updated>
+    <updated>2026-06-14T02:14:42.177Z</updated>
   </entry>
 </feed>
