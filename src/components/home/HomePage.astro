@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets'
+import { Icon } from 'astro-pure/user'
+import avatar from '@/assets/avatar.png'
+import Section from '@/components/home/Section.astro'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { home, name, type Locale } from '../../data/home'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const text = home[locale]
+---
+
+<PageLayout {locale} meta={{ title: text.title, description: text.description }} highlightColor='#659EB9'>
+  <main class='home'>
+    <header class='home-intro animate' id='content-header'>
+      <Image src={avatar} alt={text.avatarAlt} width={160} height={160} densities={[1, 2]} loading='eager' fetchpriority='high' />
+      <div>
+        <h1>{name}</h1>
+        <ul class='home-links'>
+          {
+            text.links.map(({ label, icon, href }) => (
+              <li>
+                <a href={href} title={href.startsWith('mailto:') ? href.slice(7) : undefined}>
+                  <Icon name={icon} class='size-5' />
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+    <div class='home-sections animate' id='content'>
+      <Section title='About' id='about'>
+        {text.about.map((paragraph) => <p class='text-muted-foreground'>{paragraph}</p>)}
+      </Section>
+      <Section title='Research'>
+        <div class='home-cards'>
+          {
+            text.research.map((topic) => (
+              <div class='home-card'>
+                <h3>{topic.title}</h3>
+                {topic.subtitle && <p lang='en'>{topic.subtitle}</p>}
+              </div>
+            ))
+          }
+        </div>
+      </Section>
+      <Section title='Education'>
+        {
+          text.education.map((entry) => (
+            <div class='home-card'>
+              <h3>{entry.title}</h3>
+              <p>{entry.subtitle}</p>
+              <p class='home-date'>{entry.date}</p>
+            </div>
+          ))
+        }
+      </Section>
+    </div>
+  </main>
+</PageLayout>

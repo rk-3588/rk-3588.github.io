@@ -1,0 +1,114 @@
+---
+import { Icon } from 'astro-pure/user'
+import { BLOG_URL, home, name, type Locale } from '../data/home'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const text = home[locale]
+const other = locale === 'zh' ? { ...home.en, label: 'EN', title: 'Switch to English' } : { ...home.zh, label: '中文', title: '切换到中文' }
+---
+<site-header class='site-header' data-show='true' data-scrolled='false'>
+  <a class='site-brand' href={text.path}>{name}</a>
+  <nav aria-label={text.nav.label}>
+    <a href={`${text.path}#about`} data-section='about'>{text.nav.about}</a>
+    <a href={BLOG_URL}>{text.nav.blog}</a>
+  </nav>
+  <div class='header-controls'>
+    <a class='header-button' href={other.path} hreflang={other.lang} lang={other.lang} title={other.title} aria-label={other.title} data-astro-prefetch>
+      <Icon name='earth' class='size-5' />{other.label}
+    </a>
+    <button class='header-button' id='site-theme-toggle' type='button' aria-label={text.toDark} data-to-light={text.toLight} data-to-dark={text.toDark}>
+      <Icon name='sun' class='size-5 theme-light' /><Icon name='moon' class='size-5 theme-dark' />
+    </button>
+  </div>
+</site-header>
+<script>
+  class SiteHeader extends HTMLElement {
+    private controller?: AbortController
+    private frame = 0
+
+    connectedCallback() {
+      this.controller = new AbortController()
+      const { signal } = this.controller
+      const themeButton = this.querySelector<HTMLButtonElement>('#site-theme-toggle')!
+      let previousY = Math.max(0, window.scrollY)
+
+      const updateScroll = () => {
+        const y = Math.max(0, window.scrollY)
+        this.dataset.scrolled = String(y > 20)
+        if (y < 350 || this.contains(document.activeElement)) {
+          this.dataset.show = 'true'
+        } else if (Math.abs(y - previousY) > 3) {
+          this.dataset.show = String(y < previousY)
+        }
+        previousY = y
+        this.frame = 0
+      }
+      const syncLabel = () => {
+        const { toLight, toDark } = themeButton.dataset
+        const label = (document.documentElement.classList.contains('dark') ? toLight : toDark)!
+        themeButton.setAttribute('aria-label', label)
+        themeButton.title = label
+      }
+
+      updateScroll()
+      syncLabel()
+      window.addEventListener('scroll', () => {
+        if (!this.frame) this.frame = requestAnimationFrame(updateScroll)
+      }, { passive: true, signal })
+      document.addEventListener('themechange', syncLabel, { signal })
+      this.addEventListener('focusin', () => { this.dataset.show = 'true' }, { signal })
+      themeButton.addEventListener('click', () => window.toggleTheme(), { signal })
+
+      // 页面较短，跳到 About 时可能几乎不滚动，用标题变色提示已定位
+      const aboutLink = this.querySelector<HTMLAnchorElement>('[data-section]')!
+      aboutLink.addEventListener('click', (event) => {
+        const section = document.getElementById(aboutLink.dataset.section!)
+        if (!section) return
+        event.preventDefault()
+        history.replaceState(null, '', aboutLink.hash)
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+        section.querySelector('h2')?.animate(
+          [{ color: 'hsl(var(--primary))', offset: 0.15 }, { color: 'hsl(var(--primary))', offset: 0.6 }, {}],
+          { duration: 1400, easing: 'ease-out' }
+        )
+      }, { signal })
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort()
+      cancelAnimationFrame(this.frame)
+    }
+  }
+  if (!customElements.get('site-header')) customElements.define('site-header', SiteHeader)
+</script>
+<style>
+  .site-header {
+    display:flex;align-items:center;gap:24px;position:sticky;top:16px;min-height:40px;
+    margin:20px 0 60px;padding:0;border:1px solid transparent;border-radius:12px;z-index:50;
+    transition:margin-inline 300ms ease,padding 300ms ease,transform 300ms ease,border-color 150ms ease,background-color 150ms ease,box-shadow 200ms ease;
+  }
+  .site-header[data-scrolled='true'] {
+    padding-inline:8px;border-color:hsl(var(--border));background-color:hsl(var(--background) / .94);
+    backdrop-filter:blur(12px);box-shadow:0 10px 15px -3px #18181b14,0 4px 6px -4px #27272a14;
+  }
+  :global(.dark) .site-header[data-scrolled='true']{background-color:hsl(var(--muted) / .94)}
+  .site-header[data-show='false']{transform:translateY(calc(-100% - 32px))}
+  .site-brand{font-size:20px;font-weight:500;margin-right:auto;white-space:nowrap;transition:padding-inline 300ms ease}
+  [data-scrolled='true'] .site-brand{padding-left:4px}
+  nav{display:flex;align-items:center;gap:24px;font-size:14px}
+  nav>a{transition:color 150ms ease}
+  .header-controls{display:flex;gap:14px;transition:gap 300ms ease}
+  [data-scrolled='true'] .header-controls{gap:8px}
+  .header-button{border:1px solid hsl(var(--border));padding:7px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;font-size:13px;line-height:1;background:transparent;transition:background-color 150ms ease,border-radius 300ms ease}
+  .header-button:hover{background:hsl(var(--border))}
+  [data-scrolled='true'] .header-button{border-radius:10px}
+  .theme-dark,:global(.dark) .theme-light{display:none}
+  :global(.dark) .theme-dark{display:block}
+  @media(min-width:800px){.site-header[data-scrolled='true']{margin-inline:8%}}
+  @media(max-width:700px){.site-header{margin-bottom:40px;gap:16px}nav{gap:16px}.header-controls{gap:8px}}
+  @media(prefers-reduced-motion:reduce){.site-header,.site-brand,.header-controls,.header-button{transition:none}}
+</style>

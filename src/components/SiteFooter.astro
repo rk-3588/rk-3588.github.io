@@ -1,0 +1,19 @@
+---
+import config from '@/site-config'
+
+// 备案号只对应 linxiksp.cn，其他平台上的镜像不显示
+const mirror = import.meta.env.PUBLIC_MIRROR === 'true'
+---
+
+<footer class='site-footer'>
+  <p>
+    <span>{config.footer.year} {config.author}</span>
+    {!mirror && <a href='https://beian.miit.gov.cn/'>辽ICP备2026001376号</a>}
+    {!mirror && <a href='https://beian.mps.gov.cn/#/query/webSearch'>辽公网安备21029602001129号</a>}
+  </p>
+  <p>
+    <span>
+      <a href='https://astro.build'>Astro</a> & <a href='https://github.com/cworld1/astro-theme-pure'>Pure</a>
+    </span>
+  </p>
+</footer>

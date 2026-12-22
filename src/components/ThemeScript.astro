@@ -1,0 +1,50 @@
+---
+// 主题：默认跟随系统；手动选择后固定，直到选回与系统相同的那一档。
+// 放在 <head> 里同步执行，避免首屏闪烁。
+---
+
+<script is:inline>
+  ;(() => {
+    const root = document.documentElement
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const saved = () => {
+      const theme = localStorage.getItem('theme')
+      return theme === 'dark' || theme === 'light' ? theme : null
+    }
+    const resolve = () => saved() ?? (system.matches ? 'dark' : 'light')
+
+    // target 在点击时立即更新；页面在下一帧才真正换色，连点时不能从 DOM 读当前主题
+    let target = resolve()
+
+    const apply = () => {
+      if (root.dataset.theme === target) return
+      // 切换瞬间关掉各元素自己的过渡，让整页颜色同时改变
+      root.classList.add('theme-switching')
+      root.dataset.theme = target
+      root.classList.toggle('dark', target === 'dark')
+      if (document.body) void document.body.offsetHeight
+      root.classList.remove('theme-switching')
+      document.dispatchEvent(new CustomEvent('themechange'))
+    }
+    const switchTo = (theme) => {
+      if (theme === target) return
+      target = theme
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reduced || document.hidden || !document.startViewTransition) apply()
+      // 连点会中断上一次动画，这是预期行为，不需要报错
+      else document.startViewTransition(apply).ready.catch(() => {})
+    }
+
+    apply()
+    // 从本站页面跳来（切换中英文）时不重放入场动画，避免内容闪一下
+    if (document.referrer.startsWith(location.origin + '/')) root.classList.add('no-entrance')
+    system.addEventListener('change', () => switchTo(resolve()))
+    addEventListener('storage', () => switchTo(resolve()))
+    window.toggleTheme = () => {
+      const next = target === 'dark' ? 'light' : 'dark'
+      if (next === (system.matches ? 'dark' : 'light')) localStorage.removeItem('theme')
+      else localStorage.setItem('theme', next)
+      switchTo(next)
+    }
+  })()
+</script>

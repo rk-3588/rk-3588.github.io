@@ -1,0 +1,92 @@
+# 推送到 main：检查并构建，再发布到 GitHub Pages 和阿里云。
+# Cloudflare 与 Vercel 各自直接连接本仓库构建，见 wrangler.jsonc 和 vercel.json。
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run build:mirror
+      - uses: actions/upload-artifact@v7
+        with:
+          name: www
+          path: dist
+          if-no-files-found: error
+      # GitHub Pages 要求的专用格式
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-mirror
+
+  pages:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  aliyun:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: aliyun
+      url: https://www.linxiksp.cn/
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: www
+          path: dist
+      - name: Upload and activate
+        env:
+          KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.ALIYUN_KNOWN_HOSTS }}
+          RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::warning::未设置 ALIYUN_SSH_KEY 和 ALIYUN_KNOWN_HOSTS，跳过阿里云发布"
+            exit 0
+          fi
+          # known_hosts 形如 [地址]:端口 类型 公钥，地址和端口直接取自这里
+          target=${KNOWN_HOSTS%% *}
+          host=${target#[}; host=${host%%]*}
+          port=${target##*:}
+          echo "::add-mask::$host"
+          umask 077
+          mkdir -p ~/.ssh
+          trap 'rm -f ~/.ssh/deploy' EXIT
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -czf - -C dist . | ssh -i ~/.ssh/deploy -p "$port" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "codex@$host" "$RELEASE"

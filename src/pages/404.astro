@@ -1,0 +1,13 @@
+---
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { BLOG_URL } from '../data/home'
+---
+
+<PageLayout meta={{ title: '404', description: '没有找到这个页面。' }}>
+  <main class='px-4 py-10 text-center'>
+    <h1 class='text-7xl font-bold sm:text-9xl'>404</h1>
+    <p class='my-5 text-muted-foreground'>这个页面没有找到。文章都在<a class='underline' href={BLOG_URL}>博客</a>里。</p>
+    <Button title='返回首页' href='/' variant='ahead' />
+  </main>
+</PageLayout>
