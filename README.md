@@ -7,7 +7,8 @@
 | https://www.linxiksp.cn/ 、`/en` | 正式地址（阿里云） |
 | https://www.linxiksp.cn/index.php | 博客 |
 | https://rk-3588.github.io/ | 镜像，GitHub Pages |
-| Cloudflare、Vercel 上的 `lingx` 项目 | 镜像 |
+| https://lingx-seven.vercel.app/ | 镜像，Vercel |
+| https://cf.linxiksp.cn/ | 镜像，Cloudflare |
 
 ```powershell
 npm ci

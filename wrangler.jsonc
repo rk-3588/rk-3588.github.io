@@ -2,6 +2,10 @@
   // Cloudflare：由 Cloudflare 直接连接本仓库构建（构建命令 npm run build:mirror）
   "name": "lingx",
   "compatibility_date": "2026-12-01",
+  // 使用自己的子域名，关闭 workers.dev 默认地址
+  "routes": [{ "pattern": "cf.linxiksp.cn", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist-mirror",
     "not_found_handling": "404-page"
