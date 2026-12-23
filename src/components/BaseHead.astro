@@ -24,8 +24,9 @@ const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.site
 <title>{siteTitle}</title>
 
 {/* Icons / Favicon */}
-<link rel='icon' type={config.favicon.type} href={config.favicon.href} />
-<link rel='shortcut icon' type={config.favicon.type} href={config.favicon.href} />
+<link rel='icon' type={config.favicon.type} sizes='16x16 32x32 48x48' href={config.favicon.href} />
+<link rel='icon' type='image/png' sizes='192x192' href='/images/icon-192.png' />
+<link rel='apple-touch-icon' href='/images/apple-touch-icon.png' />
 {/* Canonical URL */}
 <link rel='canonical' href={canonicalURL} />
 {Object.values(home).map(({ lang, path }) => <link rel='alternate' hreflang={lang} href={new URL(path, Astro.site)} />)}

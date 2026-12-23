@@ -6,7 +6,7 @@ export const theme: ThemeUserConfig = {
   title: name,
   author: name,
   description: home.zh.description,
-  favicon: '/images/icon.png',
+  favicon: '/images/favicon.ico',
   socialCard: '/images/social-card.png',
   locale: {
     lang: 'zh-CN',
