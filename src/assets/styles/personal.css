@@ -85,6 +85,22 @@ html:not(.dark) {
   border-color: hsl(var(--primary) / 0.6);
   color: hsl(var(--primary));
 }
+.home-deployments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.home-deployments a {
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--muted-foreground) / 0.4);
+  text-underline-offset: 4px;
+}
+.home-deployments a:hover {
+  color: hsl(var(--primary));
+  text-decoration-color: currentColor;
+}
 .home-sections {
   display: flex;
   flex-direction: column;

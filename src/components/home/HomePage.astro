@@ -4,7 +4,7 @@ import { Icon } from 'astro-pure/user'
 import avatar from '@/assets/avatar.png'
 import Section from '@/components/home/Section.astro'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { home, name, type Locale } from '../../data/home'
+import { DEPLOYMENTS, home, name, type Locale } from '../../data/home'
 
 interface Props {
   locale: Locale
@@ -36,6 +36,14 @@ const text = home[locale]
     <div class='home-sections animate' id='content'>
       <Section title='About' id='about'>
         {text.about.map((paragraph) => <p class='text-muted-foreground'>{paragraph}</p>)}
+        <p class='home-deployments'>
+          <span>{text.deployedOn}</span>
+          {
+            DEPLOYMENTS.map(({ label, url }) => (
+              <a href={new URL(text.path, url).href}>{typeof label === 'string' ? label : label[locale]}</a>
+            ))
+          }
+        </p>
       </Section>
       <Section title='Research'>
         <div class='home-cards'>

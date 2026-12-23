@@ -39,6 +39,8 @@ for (const [page, url, lang, other] of [
   assert(html.includes(`href="${other}" hreflang=`), `${page}: language switch is missing`)
   assert.equal(/辽ICP备2026001376号|辽公网安备/.test(html), !mirror, `${page}: ICP number must be on www only`)
   assert(html.includes('href="https://www.linxiksp.cn/index.php"'), `${page}: blog link is missing`)
+  const listed = html.match(/<p class="home-deployments"[\s\S]*?<\/p>/)?.[0] ?? ''
+  assert.equal((listed.match(/<a /g) ?? []).length, 4, `${page}: unexpected deployment links`)
   assert(html.includes('id="about"') && html.includes(`href="${url}#about"`), `${page}: About link is broken`)
 }
 assert(exists('images/social-card.png') && exists('sitemap-index.xml') && exists('robots.txt'))

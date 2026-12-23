@@ -4,6 +4,13 @@ export const BLOG_URL = 'https://www.linxiksp.cn/index.php'
 export const BLOG_FEED = 'https://www.linxiksp.cn/index.php/feed/'
 const GITHUB = 'https://github.com/rk-3588'
 const EMAIL = 'mailto:cmy5566009@gmail.com'
+// 同一页面的各个部署
+export const DEPLOYMENTS = [
+  { label: { zh: '阿里云', en: 'Alibaba Cloud' }, url: 'https://www.linxiksp.cn' },
+  { label: 'GitHub Pages', url: 'https://rk-3588.github.io' },
+  { label: 'Vercel', url: 'https://lingx-seven.vercel.app' },
+  { label: 'Cloudflare', url: 'https://cf.linxiksp.cn' }
+]
 
 export const name = 'lingx'
 
@@ -26,6 +33,7 @@ interface HomeText {
   avatarAlt: string
   links: { label: string; icon: 'github' | 'email' | 'document'; href: string }[]
   about: string[]
+  deployedOn: string
   research: Entry[]
   education: Entry[]
 }
@@ -51,6 +59,7 @@ export const home: Record<Locale, HomeText> = {
       '在虚拟客厅里，有人看了一眼窗边，指着椅子说：“帮我把这个挪过去。”虚拟人要把视线、手势和话语联系起来，才知道该挪什么、挪到哪里。如果对方一言不发，自己动手布置起来，它还要判断这时该帮忙、该问一句，还是先等一等。',
       '我的研究就从这样的时刻出发。目前我在 Unity 和 PICO 4 Pro 上搭建家居协作场景，探索虚拟人怎样理解人的意图、选择介入的时机，并用自然的动作配合。'
     ],
+    deployedOn: '本页部署在',
     research: [
       { title: '多模态意图感知', subtitle: 'Multimodal intent perception' },
       { title: '虚拟人的协作体验', subtitle: 'Collaborative experience with virtual humans' }
@@ -80,6 +89,7 @@ export const home: Record<Locale, HomeText> = {
       'Picture a virtual living room. Someone glances toward the window, points at a chair, and says, “Could you move this over there?” To help, a virtual human has to connect gaze, gesture, and speech to work out what to move and where. And if the person silently starts rearranging the room, it has to decide whether to help, ask, or wait.',
       'My research starts from moments like these. I’m building a home collaboration scene with Unity and PICO 4 Pro to explore how virtual humans can understand what people intend, choose when to step in, and respond with natural movement.'
     ],
+    deployedOn: 'Hosted on',
     research: [
       { title: 'Multimodal intent perception' },
       { title: 'Collaborative experience with virtual humans' }
